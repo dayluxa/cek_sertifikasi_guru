@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Verifikasi & Pemantauan Lisensi Mengajar - Lembaga PRESTASI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Merriweather -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        kemendikbud: {
+                            50: '#eef6fc',
+                            100: '#d9ebf8',
+                            500: '#1c75bc',
+                            600: '#125699',
+                            700: '#0d4378',
+                            800: '#09325b',
+                            900: '#06223f',
+                        },
+                        emeraldAction: {
+                            600: '#0F6B54',
+                            700: '#0b5341',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f4f7fa;
+            color: #1e293b;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Captcha character styling */
+        .captcha-char {
+            display: inline-block;
+            font-family: 'Merriweather', serif;
+            font-weight: 900;
+            user-select: none;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.08);
+        }
+        /* Official Certificate Guilloche & Frame Styling */
+        .certificate-frame {
+            background-color: #fffdf9;
+            background-image: radial-gradient(#d4af37 0.65px, transparent 0.65px), radial-gradient(#125699 0.65px, #fffdf9 0.65px);
+            background-size: 26px 26px;
+            background-position: 0 0, 13px 13px;
+            position: relative;
+        }
+        .certificate-inner {
+            background: rgba(255, 253, 249, 0.96);
+            border: 3px double #b48a28;
+        }
+        /* Strict Anti-Download, Anti-Select & Anti-Copy Protection */
+        .no-download-zone {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .no-download-zone svg,
+        .no-download-zone img {
+            pointer-events: none;
+        }
+        .print-blocked-notice {
+            display: none;
+        }
+        @media print {
+            body * {
+                display: none !important;
+                visibility: hidden !important;
+            }
+            body::after {
+                content: "DOKUMEN DIGITAL TERPROTEKSI — SERTIFIKAT TIDAK DAPAT DICETAK ATAU DIUNDUH";
+                display: block !important;
+                visibility: visible !important;
+                font-size: 16pt;
+                font-weight: bold;
+                text-align: center;
+                padding: 40px;
+                color: #b91c1c;
+            }
+        }
+        .no-save-zone {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        /* Blurred School Photo Background with Blue Institutional Overlay */
+        .school-hero-bg {
+            position: relative;
+            overflow: hidden;
+        }
+        .school-hero-bg::before {
+            content: "";
+            position: absolute;
+            inset: -16px;
+            background-image: url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            filter: blur(7px);
+            transform: scale(1.04);
+            z-index: 0;
+        }
+        .school-hero-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(6, 34, 63, 0.88) 0%, rgba(18, 86, 153, 0.84) 55%, rgba(13, 67, 120, 0.90) 100%);
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Top Institutional Header -->
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <!-- Left: Official Kemendikbudristek Logo & Ministry Text -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg/512px-Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg.png"
+                        alt="Logo Tut Wuri Handayani"
+                        class="w-full h-full object-contain select-none"
+                        draggable="false"
+                        onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg';">
+                </div>
+                <div class="leading-tight">
+                    <p class="text-xs sm:text-sm font-bold text-slate-900">
+                        Kementerian Pendidikan, Kebudayaan,
+                    </p>
+                    <p class="text-xs sm:text-sm font-medium text-slate-600">
+                        Riset, dan Teknologi
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Official Status Pill -->
+            <div class="flex items-center gap-2.5 text-xs">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-kemendikbud-50 text-kemendikbud-700 font-semibold border border-kemendikbud-100">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Sistem Terintegrasi Dapodik &bull; 2 Desember 2026
+                </span>
+            </div>
+        </div>
+
+        <!-- Kemendikbud Blue Navigation Bar (#125699) without links -->
+        <div class="bg-kemendikbud-600 h-9 w-full shadow-sm"></div>
+    </header>
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full flex flex-col">
+
+        <!-- Dynamic Tab Navigation Bar (Appears once a teacher profile tab is opened) -->
+        <div id="workspaceTabs" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 border-b border-slate-300 flex items-center justify-between gap-2 overflow-x-auto pb-0">
+            <div class="flex items-center gap-1.5">
+                <!-- Tab 1: Beranda Pencarian -->
+                <button type="button" id="tabBtnSearch" onclick="switchTab('search')"
+                    class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border border-b-0 transition flex items-center gap-2 cursor-pointer bg-slate-100 text-slate-600 border-slate-200 hover:bg-white">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    <span>Pencarian Beranda</span>
+                </button>
+
+                <!-- Tab 2: Data & Sertifikat Guru -->
+                <div id="tabBtnResultWrapper" class="flex items-center rounded-t-xl border border-b-0 bg-white text-kemendikbud-800 border-slate-300 shadow-sm">
+                    <button type="button" id="tabBtnResult" onclick="switchTab('result')"
+                        class="pl-4 pr-2 py-2.5 text-xs sm:text-sm font-extrabold flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="id-card" class="w-4 h-4 text-emeraldAction-600"></i>
+                        <span id="tabResultTitle">Data &amp; Sertifikat Guru</span>
+                    </button>
+                    <button type="button" onclick="closeResultTab()" title="Tutup Tab Data Guru"
+                        class="pr-3 pl-1 py-2.5 text-slate-400 hover:text-rose-600 transition cursor-pointer">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Ke Beranda Button on Tab Bar -->
+            <button type="button" onclick="goToBeranda()"
+                class="shrink-0 mb-1 px-3.5 py-1.5 rounded-lg bg-kemendikbud-600 hover:bg-kemendikbud-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                <span>Ke Beranda</span>
+            </button>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 1: BERANDA PENCARIAN (WITH BLURRED BLUE SCHOOL BACKGROUND)       -->
+        <!-- ===================================================================== -->
+        <div id="searchView" class="school-hero-bg flex-grow w-full py-10 sm:py-14 px-4 sm:px-6 fade-in">
+            <div class="relative z-10 max-w-5xl mx-auto space-y-8">
+                <!-- Hero Welcome Title + Tut Wuri Handayani Emblem -->
+                <section class="text-center space-y-3 pt-1">
+                    <!-- Official Tut Wuri Handayani Logo (Exact Official PNG/SVG from Wikimedia) -->
+                    <div class="flex justify-center">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md flex items-center justify-center">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg/512px-Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg.png"
+                                alt="Logo Tut Wuri Handayani"
+                                class="w-full h-full object-contain select-none"
+                                draggable="false"
+                                onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg';">
+                        </div>
+                    </div>
+
+                    <div class="max-w-2xl mx-auto px-2">
+                        <h2 class="text-lg sm:text-2xl font-bold text-white leading-snug drop-shadow-sm">
+                            Selamat datang di pencarian Status Lisensi &amp; Sertifikasi Guru yang telah teregistrasi di Lembaga PRESTASI
+                        </h2>
+                        <p class="text-xs sm:text-sm text-blue-100/90 mt-1.5 font-medium">
+                            Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi &mdash; Republik Indonesia
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Search Portal Card (2 Dropdowns + Keyword + Captcha) -->
+                <section class="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/40 p-6 sm:p-8 max-w-2xl mx-auto">
+                    <form id="verificationForm" onsubmit="handleSearch(event)" class="space-y-4">
+                        <!-- Dropdown 1: Tipe Pencarian -->
+                        <div>
+                            <label for="searchTypeSelect" class="sr-only">Pilih Tipe Pencarian</label>
+                            <div class="relative">
+                                <select id="searchTypeSelect" onchange="updateSearchPlaceholder()"
+                                    class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-10 text-sm font-medium text-slate-700 focus:border-kemendikbud-600 focus:outline-none focus:ring-2 focus:ring-kemendikbud-600/20 transition cursor-pointer">
+                                    <option value="">-- Pilih Tipe Pencarian --</option>
+                                    <option value="name">Cari menggunakan Nama</option>
+                                    <option value="nrg">Cari menggunakan No NRG / ID PPG</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dropdown 2: Jenjang / Bidang Studi -->
+                        <div>
+                            <label for="subjectSelect" class="sr-only">Pilih Jenjang / Bidang Studi</label>
+                            <div class="relative">
+                                <select id="subjectSelect"
+                                    class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-10 text-sm font-medium text-slate-700 focus:border-kemendikbud-600 focus:outline-none focus:ring-2 focus:ring-kemendikbud-600/20 transition cursor-pointer">
+                                    <option value="">-- Pilih Jenjang / Bidang Studi --</option>
+                                    <option value="ALL">Semua Jenjang / Bidang Studi</option>
+                                    <option value="SD">Guru Kelas SD / Pendidikan Dasar</option>
+                                    <option value="SMP_IPA">Guru SMP - Ilmu Pengetahuan Alam (IPA)</option>
+                                    <option value="SMP_IPS">Guru SMP - Ilmu Pengetahuan Sosial (IPS)</option>
+                                    <option value="SMA_MAT">Guru SMA/SMK - Matematika</option>
+                                    <option value="SMA_BIND">Guru SMA/SMK - Bahasa Indonesia</option>
+                                    <option value="SMA_BING">Guru SMA/SMK - Bahasa Inggris</option>
+                                    <option value="SMK_PROD">Guru SMK - Produktif Kejuruan</option>
+                                    <option value="SLB">Guru Pendidikan Khusus (SLB)</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Keyword Input -->
+                        <div>
+                            <label for="keywordInput" class="sr-only">Kata Kunci Pencarian</label>
+                            <input type="text" id="keywordInput" required
+                                placeholder="Masukkan kata kunci pencarian (Nama Guru atau No NRG / ID PPG)"
+                                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-800 placeholder-slate-400 focus:border-kemendikbud-600 focus:outline-none focus:ring-2 focus:ring-kemendikbud-600/20 transition">
+                        </div>
+
+                        <!-- CAPTCHA Row -->
+                        <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                            <!-- Generated Code Display + Refresh -->
+                            <div class="flex items-center gap-3">
+                                <div id="captchaDisplay" aria-live="polite"
+                                    class="min-w-[132px] min-h-[46px] px-4 py-2 rounded-xl bg-slate-50 border border-slate-300 shadow-inner flex items-center justify-center gap-2.5 tracking-widest text-xl font-black select-none">
+                                    <span class="captcha-char" style="color: #5b21b6; transform: rotate(-6deg);">4</span>
+                                    <span class="captcha-char" style="color: #15803d; transform: rotate(5deg);">M</span>
+                                    <span class="captcha-char" style="color: #b91c1c; transform: rotate(-5deg);">3</span>
+                                    <span class="captcha-char" style="color: #1d4ed8; transform: rotate(7deg);">D</span>
+                                </div>
+                                <button type="button" onclick="generateCaptcha()"
+                                    class="inline-flex items-center gap-1 text-xs font-semibold text-kemendikbud-600 hover:text-kemendikbud-800 hover:underline transition cursor-pointer">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                    <span>Refresh kode</span>
+                                </button>
+                            </div>
+
+                            <!-- Captcha Input -->
+                            <div class="w-full sm:w-56">
+                                <label for="captchaInput" class="sr-only">Masukkan kode keamanan</label>
+                                <input type="text" id="captchaInput" maxlength="4" required autocomplete="off"
+                                    placeholder="Masukkan kode keamanan"
+                                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-center sm:text-left font-semibold uppercase tracking-wider text-slate-800 placeholder-slate-400 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal focus:border-kemendikbud-600 focus:outline-none focus:ring-2 focus:ring-kemendikbud-600/20 transition">
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                            <button type="submit"
+                                class="px-6 py-3 rounded-xl bg-emeraldAction-600 hover:bg-emeraldAction-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm hover:shadow transition inline-flex items-center gap-2 cursor-pointer">
+                                <i data-lucide="search-check" class="w-4 h-4"></i>
+                                <span>Cek Status Lisensi</span>
+                            </button>
+                            <button type="button" onclick="resetForm()"
+                                class="px-5 py-3 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 font-semibold text-sm transition cursor-pointer">
+                                Reset
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Not Registered Notification Container (Shown directly on search view when not found) -->
+                <section id="notFoundSection" class="hidden max-w-3xl mx-auto fade-in">
+                    <!-- Injected dynamically when teacher is not in database -->
+                </section>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 2: TAB HALAMAN DATA GURU & SERTIFIKAT IZIN MENGAJAR              -->
+        <!-- ===================================================================== -->
+        <div id="resultView" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 fade-in">
+            <!-- Top Navigation Action Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-5 py-3.5 rounded-2xl border border-slate-200 shadow-sm">
+                <button type="button" onclick="goToBeranda()"
+                    class="px-4 py-2 rounded-xl bg-kemendikbud-600 hover:bg-kemendikbud-700 text-white font-bold text-xs sm:text-sm shadow-sm transition inline-flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>&larr; Ke Beranda</span>
+                </button>
+                <div class="text-xs text-slate-500 font-medium">
+                    Pangkalan Data Resmi &bull; Lembaga Guru Nasional
+                </div>
+            </div>
+
+            <!-- Injected Teacher Profile + Photo + Certificate -->
+            <div id="teacherDetailContainer" class="space-y-8"></div>
+
+            <!-- Bottom Return to Beranda Button -->
+            <div class="pt-2 pb-4 flex justify-center">
+                <button type="button" onclick="goToBeranda()"
+                    class="px-6 py-3 rounded-xl bg-kemendikbud-700 hover:bg-kemendikbud-800 text-white font-bold text-sm shadow-md transition inline-flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>&larr; Ke Beranda (Pencarian Baru)</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Renewal Modal (For Expired / Hangus License) -->
+    <div id="renewalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden fade-in my-8">
+            <!-- Modal Header -->
+            <div class="bg-kemendikbud-700 text-white px-6 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
+                        <i data-lucide="refresh-cw" class="w-5 h-5 text-amber-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg">Pengajuan Perpanjangan Lisensi 5 Tahunan</h3>
+                        <p class="text-xs text-blue-100">Klinik Perbaikan Pedagogi &amp; Audit Siklus 60 Bulan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeRenewalModal()" class="p-1.5 rounded-lg text-blue-100 hover:text-white hover:bg-white/10 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <form id="renewalForm" onsubmit="submitRenewal(event)" class="p-6 space-y-5">
+                <div id="modalTeacherSummary" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                    <!-- Injected teacher summary -->
+                </div>
+
+                <!-- Step 1: Verification Checkboxes -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                        1. Verifikasi Penyelesaian Klinik Perbaikan Pedagogi
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" id="chkKlinik" required checked class="mt-1 w-4 h-4 text-kemendikbud-600 rounded border-slate-300 focus:ring-kemendikbud-600">
+                        <div class="text-xs sm:text-sm">
+                            <span class="font-semibold text-slate-800 block">Pendampingan Intensif Guru Pakar (TRG)</span>
+                            <span class="text-slate-500">Telah menyelesaikan sesi observasi &amp; refleksi kelas bersama Guru Pakar (Backbone Teacher).</span>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                        <input type="checkbox" id="chkVideo" required checked class="mt-1 w-4 h-4 text-kemendikbud-600 rounded border-slate-300 focus:ring-kemendikbud-600">
+                        <div class="text-xs sm:text-sm">
+                            <span class="font-semibold text-slate-800 block">Unggah Ulang Video Mengajar (Double-Blind)</span>
+                            <span class="text-slate-500">Rekaman kelas pasca-pembinaan telah dinilai 2 asesor lintas provinsi dengan instrumen World Bank Teach (&ge; Level 4).</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Step 2: Simulation Outcome Choice -->
+                <div class="space-y-2.5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                        2. Hasil Moderasi Skor Asesor Nasional
+                    </label>
+                    
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-emerald-200 bg-emerald-50/50 cursor-pointer transition">
+                        <input type="radio" name="renewalOutcome" value="green" checked class="mt-1 w-4 h-4 text-emerald-600 focus:ring-emerald-600">
+                        <div class="text-xs sm:text-sm">
+                            <span class="font-bold text-emerald-900 block">Lulus Evaluasi Penuh (Zona Hijau &ge; 75 Poin)</span>
+                            <span class="text-emerald-700">Skor diperbarui menjadi <strong>82 / 100</strong>. Lisensi diperpanjang penuh +5 tahun (<strong>01 Juli 2026 s.d. 30 Juni 2031</strong>) &amp; TPG Lapis 2 kembali cair penuh.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 cursor-pointer transition">
+                        <input type="radio" name="renewalOutcome" value="yellow" class="mt-1 w-4 h-4 text-amber-600 focus:ring-amber-600">
+                        <div class="text-xs sm:text-sm">
+                            <span class="font-bold text-amber-900 block">Perpanjangan Bersyarat 1 Tahun (Zona Kuning 60-74 Poin)</span>
+                            <span class="text-amber-800">Skor diperbarui menjadi <strong>71 / 100</strong>. Izin mengajar aktif bersyarat hingga <strong>30 Juni 2027</strong> dengan supervisi lanjutan.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2.5">
+                    <button type="button" onclick="closeRenewalModal()"
+                        class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-emeraldAction-600 hover:bg-emeraldAction-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Terbitkan Perpanjangan Lisensi</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-500">
+            <p class="font-medium text-slate-600">
+                &copy; 2026 Lembaga Guru Nasional &mdash; Otoritas Tata Kelola &amp; Mutu Pendidik ASN Pusat | Republik Indonesia
+            </p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. DATABASE INTERNAL (2 Guru Utama + Simulasi Pendaftaran)
+        // =========================================================================
+        let teacherDatabase = [
+            {
+                id: "NRG-2023-104829",
+                certNumber: "SER-LGN/2023/04829-MAT",
+                name: "Ahmad Fatan Taqiqi, S.Pd.",
+                nip: "19880412 201503 1 004",
+                gender: "Laki-laki",
+                birthInfo: "China, 29 Februari 2000",
+                photoType: "male",
+                subjectCode: "SMA_MAT",
+                subjectLabel: "Guru SMA/SMK - Matematika",
+                pathway: "Jalur C — Guru ASN Eksisting (Siklus 5 Tahunan)",
+                employmentStatus: "ASN Pusat (Lembaga Guru Nasional)",
+                school: "SMAN 3 Bandung",
+                province: "Jawa Barat",
+                issueDate: "01 Juli 2023",
+                expiryDate: "30 Juni 2028",
+                cycleMonth: 42,
+                totalMonths: 60,
+                status: "ACTIVE", // ACTIVE | EXPIRED | CONDITIONAL
+                zone: "GREEN",
+                scores: {
+                    observasi: 35, // max 40
+                    valueAdded: 21, // max 25
+                    cpd: 17, // max 20
+                    tripod: 13 // max 15 -> Total = 86
+                },
+                tpgStatus: "TPG Lapis 1 (70% Gaji Pokok) & Lapis 2 Tunjangan Kinerja (50% Gaji Pokok) Aktif Cair Tiap Bulan.",
+                notes: "Memenuhi standar mutu pengajaran (Zona Hijau: 86/100). Lisensi aktif berlaku hingga 30 Juni 2028."
+            },
+            {
+                id: "NRG-2021-559201",
+                certNumber: "SER-LGN/2021/59201-IPA",
+                name: "Siti Aminah, M.Pd.",
+                nip: "19850923 201001 2 012",
+                gender: "Perempuan",
+                birthInfo: "Surabaya, 23 September 1985",
+                photoType: "female",
+                subjectCode: "SMP_IPA",
+                subjectLabel: "Guru SMP - Ilmu Pengetahuan Alam (IPA)",
+                pathway: "Jalur C — Guru ASN Eksisting (Siklus 5 Tahunan)",
+                employmentStatus: "ASN Pusat (Lembaga Guru Nasional)",
+                school: "SMPN 1 Surabaya",
+                province: "Jawa Timur",
+                issueDate: "01 Juli 2021",
+                expiryDate: "30 Juni 2026",
+                cycleMonth: 60,
+                totalMonths: 60,
+                status: "EXPIRED", // Sudah hangus per 30 Juni 2026
+                zone: "YELLOW",
+                scores: {
+                    observasi: 27, // max 40
+                    valueAdded: 17, // max 25
+                    cpd: 13, // max 20
+                    tripod: 11 // max 15 -> Total = 68
+                },
+                tpgStatus: "TPG Lapis 2 (Tunjangan Kinerja) Ditahan Sementara hingga perpanjangan lisensi selesai.",
+                notes: "Masa berlaku lisensi 5 tahunan telah berakhir (hangus) pada 30 Juni 2026. Wajib menyelesaikan Klinik Pedagogi untuk perpanjangan."
+            }
+        ];
+
+        // State Variables
+        let currentCaptcha = "4M3D";
+        let selectedTeacherIdForRenewal = null;
+        let activeTeacherId = null;
+
+        // =========================================================================
+        // 2. INITIALIZATION, ANTI-SAVE PROTECTION & CAPTCHA GENERATOR
+        // =========================================================================
+        function generateCaptcha() {
+            const displayEl = document.getElementById('captchaDisplay');
+            const inputEl = document.getElementById('captchaInput');
+            if (!displayEl) return;
+
+            const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+            const colors = ["#5b21b6", "#15803d", "#b91c1c", "#1d4ed8", "#b45309", "#0f766e"];
+            const rotations = ["-8deg", "6deg", "-5deg", "9deg"];
+            
+            let code = "";
+            let html = "";
+
+            for (let i = 0; i < 4; i++) {
+                const char = chars.charAt(Math.floor(Math.random() * chars.length));
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const rot = rotations[i % rotations.length];
+                code += char;
+                html += `<span class="captcha-char" style="color: ${color}; transform: rotate(${rot});">${char}</span>`;
+            }
+
+            currentCaptcha = code;
+            displayEl.innerHTML = html;
+            if (inputEl) inputEl.value = "";
+        }
+
+        function initApp() {
+            generateCaptcha();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        // Jalankan segera saat script dieksekusi maupun saat DOM/Window selesai dimuat
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+        window.addEventListener('load', () => {
+            if (!document.getElementById('captchaDisplay')?.textContent.trim()) {
+                generateCaptcha();
+            }
+        });
+
+        // Blokir pintasan keyboard Print (Ctrl+P) & Save (Ctrl+S) saat melihat sertifikat
+        document.addEventListener('keydown', function(e) {
+            if (activeTeacherId && (e.ctrlKey || e.metaKey)) {
+                const key = e.key.toLowerCase();
+                if (key === 'p' || key === 's') {
+                    e.preventDefault();
+                    showToast('Proteksi Dokumen Aktif', 'Sertifikat Izin Mengajar bersifat Hanya Lihat (Read-Only) dan tidak dapat dicetak atau disimpan.', 'warning');
+                }
+            }
+        });
+
+        function setupDocumentProtection() {
+            // Intercept Ctrl+S, Ctrl+P, Cmd+S, Cmd+P when viewing the teacher profile/certificate tab
+            document.addEventListener('keydown', (e) => {
+                const isResultVisible = !document.getElementById('resultView').classList.contains('hidden');
+                if (!isResultVisible) return;
+
+                if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'p')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showToast(
+                        'Akses Terproteksi (Hanya Lihat)',
+                        'Dokumen Sertifikat Digital terproteksi dan tidak dapat dicetak, disimpan, atau diunduh demi keamanan data.',
+                        'warning'
+                    );
+                }
+            });
+        }
+
+        function handleProtectedInteraction(event) {
+            event.preventDefault();
+            showToast(
+                'Proteksi Dokumen Aktif',
+                'Sertifikat Pendidik & Izin Mengajar bersifat Hanya Lihat (Read-Only) dan tidak dapat diunduh atau disalin.',
+                'info'
+            );
+            return false;
+        }
+
+        // =========================================================================
+        // 3. FORM INTERACTIONS & PLACEHOLDER UPDATER
+        // =========================================================================
+        function updateSearchPlaceholder() {
+            const typeSelect = document.getElementById('searchTypeSelect');
+            const keywordInput = document.getElementById('keywordInput');
+            if (!typeSelect || !keywordInput) return;
+
+            if (typeSelect.value === 'name') {
+                keywordInput.placeholder = 'Masukkan Nama Lengkap Guru (contoh: Ahmad Fatan atau Siti Aminah)';
+            } else if (typeSelect.value === 'nrg') {
+                keywordInput.placeholder = 'Masukkan Nomor NRG / ID PPG (contoh: NRG-2023-104829)';
+            } else {
+                keywordInput.placeholder = 'Masukkan kata kunci pencarian (Nama Guru atau No NRG / ID PPG)';
+            }
+        }
+
+        function resetForm() {
+            const form = document.getElementById('verificationForm');
+            if (form) form.reset();
+            updateSearchPlaceholder();
+            const notFound = document.getElementById('notFoundSection');
+            if (notFound) notFound.classList.add('hidden');
+            generateCaptcha();
+        }
+
+        // =========================================================================
+        // 4. TAB NAVIGATION & VIEW SWITCHING
+        // =========================================================================
+        function switchTab(tabName) {
+            const searchView = document.getElementById('searchView');
+            const resultView = document.getElementById('resultView');
+            const btnSearch = document.getElementById('tabBtnSearch');
+            const wrapperResult = document.getElementById('tabBtnResultWrapper');
+
+            if (tabName === 'search') {
+                searchView.classList.remove('hidden');
+                resultView.classList.add('hidden');
+
+                btnSearch.className = 'px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-extrabold border border-b-0 transition flex items-center gap-2 cursor-pointer bg-white text-kemendikbud-800 border-slate-300 shadow-sm';
+                wrapperResult.className = 'flex items-center rounded-t-xl border border-b-0 bg-slate-100 text-slate-600 border-slate-200 hover:bg-white transition';
+            } else if (tabName === 'result' && activeTeacherId) {
+                searchView.classList.add('hidden');
+                resultView.classList.remove('hidden');
+
+                wrapperResult.className = 'flex items-center rounded-t-xl border border-b-0 bg-white text-kemendikbud-800 border-slate-300 shadow-sm';
+                btnSearch.className = 'px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold border border-b-0 transition flex items-center gap-2 cursor-pointer bg-slate-100 text-slate-600 border-slate-200 hover:bg-white';
+            }
+        }
+
+        function goToBeranda() {
+            switchTab('search');
+            const notFound = document.getElementById('notFoundSection');
+            if (notFound) notFound.classList.add('hidden');
+            generateCaptcha();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeResultTab() {
+            activeTeacherId = null;
+            document.getElementById('workspaceTabs').classList.add('hidden');
+            goToBeranda();
+        }
+
+        // =========================================================================
+        // 5. SEARCH HANDLER & VERIFICATION LOGIC
+        // =========================================================================
+        function handleSearch(event) {
+            event.preventDefault();
+
+            const searchType = document.getElementById('searchTypeSelect').value;
+            const subjectCode = document.getElementById('subjectSelect').value;
+            const rawKeyword = document.getElementById('keywordInput').value.trim();
+            const captchaInput = document.getElementById('captchaInput').value.trim().toUpperCase();
+
+            if (!rawKeyword) {
+                showToast('Kata Kunci Kosong', 'Silakan masukkan Nama Guru atau Nomor NRG / ID PPG terlebih dahulu.', 'warning');
+                return;
+            }
+
+            if (captchaInput !== currentCaptcha) {
+                showToast('Kode Keamanan Tidak Cocok', 'Silakan masukkan 4 karakter kode keamanan sesuai gambar.', 'error');
+                generateCaptcha();
+                return;
+            }
+
+            // Refresh captcha after valid attempt
+            generateCaptcha();
+
+            const keywordLower = rawKeyword.toLowerCase();
+
+            // Search in database
+            const matchedTeacher = teacherDatabase.find(teacher => {
+                const nameMatch = teacher.name.toLowerCase().includes(keywordLower);
+                const idMatch = teacher.id.toLowerCase() === keywordLower || teacher.id.toLowerCase().includes(keywordLower);
+
+                let textMatched = false;
+                if (searchType === 'name') {
+                    textMatched = nameMatch;
+                } else if (searchType === 'nrg') {
+                    textMatched = idMatch;
+                } else {
+                    textMatched = nameMatch || idMatch;
+                }
+
+                if (!textMatched) return false;
+
+                // Optional subject filter if user explicitly chose a specific subject
+                if (subjectCode && subjectCode !== 'ALL' && teacher.subjectCode !== subjectCode) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            if (matchedTeacher) {
+                document.getElementById('notFoundSection').classList.add('hidden');
+                openTeacherResultTab(matchedTeacher);
+                showToast('Data Guru Ditemukan', `Membuka profil dan sertifikat atas nama ${matchedTeacher.name}.`, 'success');
+            } else {
+                renderNotFoundAlert(rawKeyword, searchType);
+                showToast('Data Tidak Terdaftar', `Guru dengan kata kunci "${rawKeyword}" belum terdaftar di sistem.`, 'error');
+            }
+        }
+
+        // =========================================================================
+        // 6. RENDER TEACHER PROFILE TAB, PORTRAIT SVG & PROTECTED CERTIFICATE
+        // =========================================================================
+        function calculateTotalScore(scores) {
+            return (scores.observasi || 0) + (scores.valueAdded || 0) + (scores.cpd || 0) + (scores.tripod || 0);
+        }
+
+        function getFormalPortraitSVG(type) {
+            if (type === 'female') {
+                // Formal Indonesian Teacher Portrait (Red Background, Hijab & Blazer)
+                return `
+                    <svg viewBox="0 0 200 250" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="200" height="250" fill="#b91c1c"/>
+                        <circle cx="100" cy="95" r="46" fill="#1e293b"/>
+                        <path d="M48 115 C48 62, 152 62, 152 115 L162 210 L38 210 Z" fill="#0f172a"/>
+                        <ellipse cx="100" cy="100" rx="31" ry="38" fill="#f1c27d"/>
+                        <path d="M69 96 C69 66, 131 66, 131 96 C122 82, 78 82, 69 96 Z" fill="#0f172a"/>
+                        <circle cx="88" cy="96" r="3" fill="#1e293b"/>
+                        <circle cx="112" cy="96" r="3" fill="#1e293b"/>
+                        <path d="M82 89 Q88 86 94 89" stroke="#1e293b" stroke-width="2" fill="none"/>
+                        <path d="M106 89 Q112 86 118 89" stroke="#1e293b" stroke-width="2" fill="none"/>
+                        <path d="M98 98 L96 108 L102 108" stroke="#c68642" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                        <path d="M91 117 Q100 124 109 117" stroke="#991b1b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                        <path d="M25 250 C28 188, 65 168, 100 168 C135 168, 172 188, 175 250 Z" fill="#1e3a8a"/>
+                        <path d="M74 168 L100 225 L126 168 Z" fill="#f8fafc"/>
+                        <circle cx="136" cy="204" r="5" fill="#eab308"/>
+                    </svg>
+                `;
+            }
+            // Formal Indonesian Male Teacher Portrait (Blue Background, Suit & Tie)
+            return `
+                <svg viewBox="0 0 200 250" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="200" height="250" fill="#1d4ed8"/>
+                    <rect x="85" y="130" width="30" height="42" rx="8" fill="#e0ac69"/>
+                    <ellipse cx="100" cy="96" rx="33" ry="41" fill="#f1c27d"/>
+                    <path d="M67 90 C65 55, 135 55, 133 90 C131 70, 69 70, 67 90 Z" fill="#0f172a"/>
+                    <path d="M67 84 C68 52, 132 52, 133 84 C122 68, 78 68, 67 84 Z" fill="#1e293b"/>
+                    <circle cx="87" cy="95" r="3" fill="#1e293b"/>
+                    <circle cx="113" cy="95" r="3" fill="#1e293b"/>
+                    <path d="M80 88 Q87 85 93 88" stroke="#0f172a" stroke-width="2.2" fill="none"/>
+                    <path d="M107 88 Q113 85 120 88" stroke="#0f172a" stroke-width="2.2" fill="none"/>
+                    <path d="M99 97 L97 109 L103 109" stroke="#c68642" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M90 119 Q100 125 110 119" stroke="#7c2d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                    <path d="M22 250 C25 184, 62 166, 100 166 C138 166, 175 184, 178 250 Z" fill="#0f172a"/>
+                    <path d="M76 166 L100 232 L124 166 Z" fill="#ffffff"/>
+                    <polygon points="95,172 105,172 108,226 100,235 92,226" fill="#b91c1c"/>
+                    <polygon points="93,168 107,168 104,176 96,176" fill="#991b1b"/>
+                </svg>
+            `;
+        }
+
+        function openTeacherResultTab(teacher) {
+            activeTeacherId = teacher.id;
+
+            // Show and activate result tab
+            const workspaceTabs = document.getElementById('workspaceTabs');
+            workspaceTabs.classList.remove('hidden');
+            document.getElementById('tabResultTitle').textContent = `Data & Sertifikat: ${teacher.name}`;
+            switchTab('result');
+
+            const isExpired = teacher.status === 'EXPIRED';
+            const isConditional = teacher.status === 'CONDITIONAL';
+            const totalScore = calculateTotalScore(teacher.scores);
+            const progressPercent = Math.min(100, Math.round((teacher.cycleMonth / teacher.totalMonths) * 100));
+
+            let statusBannerHtml = '';
+            if (isExpired) {
+                statusBannerHtml = `
+                    <div class="bg-rose-600 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                                <i data-lucide="alert-octagon" class="w-6 h-6 text-white"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-rose-100">Status Sertifikat Izin Mengajar</span>
+                                <h4 class="font-extrabold text-base sm:text-lg">SUDAH HANGUS / KEDALUWARSA (Berakhir ${teacher.expiryDate})</h4>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (isConditional) {
+                statusBannerHtml = `
+                    <div class="bg-amber-500 text-slate-950 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-950/10 flex items-center justify-center shrink-0">
+                                <i data-lucide="alert-triangle" class="w-6 h-6 text-slate-950"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-950">Status Sertifikat Izin Mengajar</span>
+                                <h4 class="font-extrabold text-base sm:text-lg">PERPANJANGAN BERSYARAT 1 TAHUN (Berlaku s.d. ${teacher.expiryDate})</h4>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-slate-950 text-amber-300 text-xs font-bold">Zona Kuning (${totalScore}/100)</span>
+                    </div>
+                `;
+            } else {
+                statusBannerHtml = `
+                    <div class="bg-emeraldAction-600 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                                <i data-lucide="shield-check" class="w-6 h-6 text-emerald-200"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Status Sertifikat Izin Mengajar</span>
+                                <h4 class="font-extrabold text-base sm:text-lg">MASIH BERLAKU AKTIF (s.d. ${teacher.expiryDate})</h4>
+                            </div>
+                        </div>
+                        <span class="px-3.5 py-1.5 rounded-full bg-white text-emeraldAction-700 text-xs font-extrabold shadow-xs">Zona Hijau (${totalScore}/100)</span>
+                    </div>
+                `;
+            }
+
+            const scoreLabel = totalScore >= 75
+                ? `${totalScore} / 100 Poin (Memenuhi Syarat Zona Hijau)`
+                : `${totalScore} / 100 Poin (Di bawah ambang batas 75 — Perlu Klinik Pedagogi)`;
+
+            const container = document.getElementById('teacherDetailContainer');
+            container.innerHTML = `
+                <!-- =============================================================== -->
+                <!-- BAGIAN A: PROFIL & BIODATA LENGKAP GURU                         -->
+                <!-- =============================================================== -->
+                <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                    ${statusBannerHtml}
+
+                    <!-- Photo + Biodata Grid -->
+                    <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
+                        <!-- Left: Official Portrait Photo -->
+                        <div class="md:col-span-4 lg:col-span-3 flex flex-col items-center space-y-3 no-save-zone" oncontextmenu="return false;" ondragstart="return false;">
+                            <div class="w-44 h-56 sm:w-48 sm:h-60 rounded-xl overflow-hidden border-4 border-slate-100 shadow-md ring-1 ring-slate-300 bg-slate-100 pointer-events-none">
+                                ${getFormalPortraitSVG(teacher.photoType)}
+                            </div>
+                            <div class="text-center">
+                                <span class="inline-block px-3 py-1 rounded-lg bg-slate-100 text-slate-800 font-mono text-xs font-extrabold border border-slate-200">
+                                    ${teacher.id}
+                                </span>
+                                <p class="text-[11px] text-slate-500 mt-1">Pasfoto Resmi Terdaftar</p>
+                            </div>
+                        </div>
+
+                        <!-- Right: Complete Biodata Table -->
+                        <div class="md:col-span-8 lg:col-span-9 space-y-5">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Nama Lengkap &amp; Gelar</span>
+                                <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">${teacher.name}</h3>
+                            </div>
+
+                            <div class="overflow-hidden rounded-xl border border-slate-200">
+                                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                    <tbody class="divide-y divide-slate-200">
+                                        <tr class="bg-slate-50/70">
+                                            <th class="py-3 px-4 font-semibold text-slate-600 w-1/3">Nomor Registrasi Guru (NRG)</th>
+                                            <td class="py-3 px-4 font-mono font-bold text-slate-900">${teacher.id}</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="py-3 px-4 font-semibold text-slate-600">NIP / Nomor Induk ASN</th>
+                                            <td class="py-3 px-4 font-mono font-medium text-slate-800">${teacher.nip}</td>
+                                        </tr>
+                                        <tr class="bg-slate-50/70">
+                                            <th class="py-3 px-4 font-semibold text-slate-600">Tempat, Tanggal Lahir</th>
+                                            <td class="py-3 px-4 text-slate-800">${teacher.birthInfo} (${teacher.gender})</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="py-3 px-4 font-semibold text-slate-600">Jenjang &amp; Bidang Studi</th>
+                                            <td class="py-3 px-4 font-bold text-kemendikbud-800">${teacher.subjectLabel}</td>
+                                        </tr>
+                                        <tr class="bg-slate-50/70">
+                                            <th class="py-3 px-4 font-semibold text-slate-600">Satuan Pendidikan / Wilayah</th>
+                                            <td class="py-3 px-4 text-slate-800">${teacher.school} &mdash; Prov. ${teacher.province}</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="py-3 px-4 font-semibold text-slate-600">Jalur Sertifikasi</th>
+                                            <td class="py-3 px-4 text-slate-800">${teacher.pathway}</td>
+                                        </tr>
+                                        <tr class="bg-slate-50/70">
+                                            <th class="py-3 px-4 font-semibold text-slate-600">Skor Evaluasi 100 Poin</th>
+                                            <td class="py-3 px-4 font-bold ${totalScore >= 75 ? 'text-emerald-700' : 'text-amber-700'}">${scoreLabel}</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="py-3 px-4 font-semibold text-slate-600">Masa Berlaku Sertifikat</th>
+                                            <td class="py-3 px-4 font-bold ${isExpired ? 'text-rose-700' : 'text-emerald-800'}">
+                                                ${teacher.issueDate} s.d. ${teacher.expiryDate}
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- 60-Month Cycle Bar -->
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-slate-600">Progres Siklus Evaluasi 60 Bulan</span>
+                                    <span class="${isExpired ? 'text-rose-600' : 'text-kemendikbud-700'}">Bulan ke-${teacher.cycleMonth} dari ${teacher.totalMonths} Bulan</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full ${isExpired ? 'bg-rose-500' : 'bg-emeraldAction-600'}" style="width: ${progressPercent}%"></div>
+                                </div>
+                                <p class="text-xs text-slate-600 pt-1">${teacher.tpgStatus}</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =============================================================== -->
+                <!-- BAGIAN B: SERTIFIKAT IZIN MENGAJAR (LISENSI 5 TAHUNAN)           -->
+                <!-- =============================================================== -->
+                <section class="space-y-3 no-save-zone" oncontextmenu="return false;" oncopy="return false;" oncut="return false;" ondragstart="return false;">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="award" class="w-5 h-5 text-amber-600"></i>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">
+                                Dokumen Digital Sertifikat Izin Mengajar (Lisensi 5 Tahunan)
+                            </h3>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-800 text-amber-300 text-xs font-bold shadow-xs">
+                            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                            <span>Dokumen Terproteksi &bull; Hanya Lihat (Tidak Dapat Diunduh)</span>
+                        </span>
+                    </div>
+
+                    <!-- Official Certificate Frame (Protected Read-Only) -->
+                    <div id="printableCertificate" class="certificate-frame rounded-2xl p-3 sm:p-5 shadow-lg border-4 border-kemendikbud-800 relative overflow-hidden">
+                        <!-- Transparent Security Overlay to block image/SVG extraction -->
+                        <div class="absolute inset-0 z-20 bg-transparent" oncontextmenu="return false;"></div>
+
+                        <div class="certificate-inner rounded-xl p-6 sm:p-10 space-y-6 relative overflow-hidden">
+                            
+                            <!-- Diagonal Repeated Security Watermark -->
+                            <div class="pointer-events-none absolute inset-0 z-10 flex flex-col justify-around items-center opacity-[0.06] -rotate-12 select-none overflow-hidden">
+                                <span class="font-serif font-black text-2xl sm:text-4xl tracking-widest text-kemendikbud-900 whitespace-nowrap">
+                                    SALINAN DIGITAL TERPROTEKSI &bull; LEMBAGA GURU NASIONAL &bull; TIDAK UNTUK DIUNDUH
+                                </span>
+                                <span class="font-serif font-black text-5xl sm:text-7xl tracking-widest text-kemendikbud-900">
+                                    ${isExpired ? 'KEDALUWARSA' : 'TERVERIFIKASI'}
+                                </span>
+                                <span class="font-serif font-black text-2xl sm:text-4xl tracking-widest text-kemendikbud-900 whitespace-nowrap">
+                                    HANYA LIHAT (READ-ONLY) &bull; ${teacher.id} &bull; OTORITAS ASN PUSAT
+                                </span>
+                            </div>
+
+                            <!-- Certificate Header -->
+                            <div class="text-center space-y-1.5 border-b-2 border-amber-500/40 pb-5 relative z-10">
+                                <p class="text-xs font-bold uppercase tracking-[0.22em] text-kemendikbud-800">
+                                    Republik Indonesia &bull; Lembaga Guru Nasional
+                                </p>
+                                <h4 class="font-serif text-xl sm:text-3xl font-black tracking-wide text-slate-900 uppercase">
+                                    Sertifikat Pendidik &amp; Izin Mengajar
+                                </h4>
+                                <p class="text-xs sm:text-sm font-mono font-bold text-amber-800">
+                                    Nomor Sertifikat: ${teacher.certNumber}
+                                </p>
+                            </div>
+
+                            <!-- Certificate Body Statement -->
+                            <div class="text-center space-y-4 max-w-2xl mx-auto relative z-10">
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                    Berdasarkan Undang-Undang Nomor 20 Tahun 2023 tentang Aparatur Sipil Negara dan Peraturan Tata Kelola Lisensi Pendidik 5 Tahunan, Lembaga Guru Nasional menyatakan bahwa:
+                                </p>
+
+                                <div class="py-2">
+                                    <p class="font-serif text-2xl sm:text-3xl font-black text-kemendikbud-900 underline decoration-amber-500/70 decoration-2 underline-offset-8">
+                                        ${teacher.name}
+                                    </p>
+                                    <p class="text-xs sm:text-sm font-mono font-bold text-slate-700 mt-3">
+                                        NRG / ID PPG: ${teacher.id} &nbsp;|&nbsp; NIP: ${teacher.nip}
+                                    </p>
+                                </div>
+
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Telah memenuhi standar kualifikasi akademik, uji kompetensi klinis, serta evaluasi kinerja pengajaran untuk melaksanakan tugas profesi sebagai pendidik profesional pada bidang studi:
+                                </p>
+
+                                <div class="inline-block px-5 py-2 rounded-xl bg-kemendikbud-50 border border-kemendikbud-200 font-bold text-sm sm:text-base text-kemendikbud-900">
+                                    ${teacher.subjectLabel}
+                                </div>
+
+                                <!-- Validity Period Box inside Certificate -->
+                                <div class="mt-4 p-4 rounded-xl border ${isExpired ? 'bg-rose-50/90 border-rose-300 text-rose-900' : 'bg-emerald-50/90 border-emerald-300 text-emerald-950'} max-w-lg mx-auto">
+                                    <p class="text-xs uppercase tracking-wider font-bold opacity-80">Masa Berlaku Lisensi Mengajar</p>
+                                    <p class="text-base sm:text-lg font-extrabold mt-0.5">
+                                        ${teacher.issueDate} s.d. ${teacher.expiryDate}
+                                    </p>
+                                    <p class="text-xs font-semibold mt-1">
+                                        Status Dokumen: ${isExpired ? 'HANGUS / KEDALUWARSA — WAJIB PERPANJANGAN' : 'SAH & BERLAKU AKTIF'}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Certificate Footer: QR Code, Digital Stamp, Signature -->
+                            <div class="pt-6 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-6 items-center relative z-10">
+                                <!-- Left: Verification QR Code SVG -->
+                                <div class="flex flex-col items-center sm:items-start gap-1.5">
+                                    <div class="p-2 bg-white border border-slate-300 rounded-lg shadow-xs">
+                                        <svg class="w-16 h-16 text-slate-900" viewBox="0 0 64 64" fill="currentColor" aria-label="QR Code Verifikasi">
+                                            <path d="M4 4h20v20H4V4zm4 4v12h12V8H8zm4 4h4v4h-4v-4zm28-8h20v20H40V4zm4 4v12h12V8H44zm4 4h4v4h-4v-4zM4 40h20v20H4V40zm4 4v12h12V44H8zm4 4h4v4h-4v-4zm16-36h4v8h-4v-8zm4 12h4v4h-4v-4zm-8 4h4v8h-4v-8zm12 4h8v4h-8v-4zm-8 8h4v8h-4v-8zm8 4h4v12h-4V44zm8-4h8v4h-8v-4zm4 8h4v8h-4v-8zm-12 8h8v4h-8v-4z"/>
+                                        </svg>
+                                    </div>
+                                    <span class="text-[10px] font-mono text-slate-500">Pindai Verifikasi Keaslian</span>
+                                </div>
+
+                                <!-- Center: Official Digital Stamp -->
+                                <div class="flex justify-center">
+                                    <div class="px-4 py-2.5 rounded-xl border-2 ${isExpired ? 'border-rose-600 text-rose-700 bg-rose-50/70' : 'border-kemendikbud-700 text-kemendikbud-800 bg-kemendikbud-50/70'} -rotate-3 text-center shadow-xs">
+                                        <p class="text-[10px] font-black tracking-widest uppercase">
+                                            ${isExpired ? 'LISENSI KEDALUWARSA' : 'TERVERIFIKASI SAH'}
+                                        </p>
+                                        <p class="text-[9px] font-bold tracking-wider uppercase mt-0.5">
+                                            LEMBAGA GURU NASIONAL
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Right: Authority Signature -->
+                                <div class="text-center sm:text-right space-y-1">
+                                    <p class="text-xs text-slate-600">Jakarta, ${teacher.issueDate}</p>
+                                    <p class="text-xs font-bold text-slate-800">Ketua Lembaga Guru Nasional</p>
+                                    <!-- Stylized Vector Signature -->
+                                    <div class="flex justify-center sm:justify-end py-1">
+                                        <svg class="w-28 h-10 text-kemendikbud-900" viewBox="0 0 140 45" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                            <path d="M12 34 C 24 10, 34 8, 30 32 C 28 38, 44 16, 52 24 C 58 30, 48 36, 62 26 C 72 19, 82 28, 96 22 C 108 17, 118 27, 130 20" />
+                                            <path d="M18 39 L 122 35" stroke-width="1.3" opacity="0.7" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-xs font-extrabold text-slate-900 underline">Prof. Dr. H. Ahmad Fauzi, M.Ed.</p>
+                                    <p class="text-[10px] text-slate-500">NIP. 19680514 199403 1 001</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 7. RENDER NOT REGISTERED ALERT (ON BERANDA VIEW)
+        // =========================================================================
+        function renderNotFoundAlert(searchedKeyword, searchType) {
+            const labelType = searchType === 'nrg' ? 'No NRG / ID PPG' : (searchType === 'name' ? 'Nama Guru' : 'Kata Kunci');
+            const suggestedName = searchType === 'nrg' ? 'Andi Pratama, S.Pd.' : searchedKeyword;
+            const suggestedNrg = searchType === 'nrg' ? searchedKeyword.toUpperCase() : 'NRG-2026-999000';
+
+            const notFoundSection = document.getElementById('notFoundSection');
+            notFoundSection.classList.remove('hidden');
+            notFoundSection.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-md border-2 border-rose-300 overflow-hidden fade-in">
+                    <div class="bg-rose-600 text-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                            <i data-lucide="shield-x" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-base sm:text-lg">
+                                NOTIFIKASI: Data Guru Belum Terdaftar dalam Sistem Lisensi Nasional
+                            </h3>
+                            <p class="text-xs text-rose-100">
+                                Pencarian berdasarkan ${labelType}: <strong>"${escapeHtml(searchedKeyword)}"</strong> tidak ditemukan di pangkalan data.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-7 space-y-5">
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Guru yang bersangkutan belum memiliki Nomor Registrasi Guru (NRG) Pasca-PPG Klinis atau belum masuk siklus <strong>Lisensi 5 Tahunan Lembaga Guru Nasional</strong>.
+                        </p>
+
+                        <!-- Register Simulation Action -->
+                        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 p-4 rounded-xl">
+                            <div class="text-xs sm:text-sm">
+                                <p class="font-bold text-slate-800">Simulasi Pendaftaran Antrean PPG Klinis</p>
+                                <p class="text-slate-500">Daftarkan <strong>${escapeHtml(suggestedName)}</strong> (${escapeHtml(suggestedNrg)}) ke sistem dan buka tab sertifikat perdana.</p>
+                            </div>
+                            <button type="button" onclick="registerNewTeacherDemo('${escapeHtml(suggestedName)}', '${escapeHtml(suggestedNrg)}')"
+                                class="shrink-0 px-4 py-2.5 rounded-xl bg-kemendikbud-600 hover:bg-kemendikbud-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                <span>Daftarkan ke Antrean PPG Klinis</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            notFoundSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function registerNewTeacherDemo(name, nrg) {
+            const cleanNrg = nrg.startsWith('NRG-') ? nrg : `NRG-2026-999000`;
+            if (teacherDatabase.some(t => t.id === cleanNrg)) {
+                showToast('ID Sudah Terdaftar', `Nomor ${cleanNrg} sudah masuk dalam database.`, 'warning');
+                return;
+            }
+
+            const newTeacher = {
+                id: cleanNrg,
+                certNumber: `SER-LGN/2026/${cleanNrg.slice(-5)}-IND`,
+                name: name,
+                nip: "19960817 202601 1 009",
+                gender: "Laki-laki",
+                birthInfo: "Yogyakarta, 17 Agustus 1996",
+                photoType: "male",
+                subjectCode: "SMA_BIND",
+                subjectLabel: "Guru SMA/SMK - Bahasa Indonesia",
+                pathway: "Jalur A — Lulusan PPG Klinis Baru (Induksi 2 Tahun)",
+                employmentStatus: "ASN Pusat (Lulusan PPG Klinis Baru)",
+                school: "SMAN 1 Nusantara",
+                province: "DI Yogyakarta",
+                issueDate: "01 Desember 2026",
+                expiryDate: "30 Juni 2031",
+                cycleMonth: 1,
+                totalMonths: 60,
+                status: "ACTIVE",
+                zone: "GREEN",
+                scores: {
+                    observasi: 32,
+                    valueAdded: 20,
+                    cpd: 16,
+                    tripod: 12 // Total = 80
+                },
+                tpgStatus: "TPG Lapis 1 (70% Gaji Pokok) Aktif & Masuk Program Induksi 2 Tahun.",
+                notes: "Lisensi perdana diterbitkan pasca kelulusan PPG Klinis (Skor Awal 80/100 - Zona Hijau)."
+            };
+
+            teacherDatabase.push(newTeacher);
+            openTeacherResultTab(newTeacher);
+            showToast('Pendaftaran Berhasil', `${name} (${cleanNrg}) resmi terdaftar dan tab sertifikat dibuka!`, 'success');
+        }
+
+        // =========================================================================
+        // 8. RENEWAL MODAL & WORKFLOW
+        // =========================================================================
+        function openRenewalModal(teacherId) {
+            const teacher = teacherDatabase.find(t => t.id === teacherId);
+            if (!teacher) return;
+
+            selectedTeacherIdForRenewal = teacherId;
+            document.getElementById('modalTeacherSummary').innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs text-slate-500">Pemohon Perpanjangan:</span>
+                        <p class="font-bold text-slate-900 text-base">${teacher.name}</p>
+                        <p class="text-xs text-slate-600 font-mono">${teacher.id} &bull; ${teacher.school}</p>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span class="inline-block px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 text-xs font-bold">
+                            Hangus: ${teacher.expiryDate}
+                        </span>
+                        <p class="text-xs text-slate-500 mt-1">Skor Sebelumnya: <strong>${calculateTotalScore(teacher.scores)}/100</strong></p>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('renewalModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeRenewalModal() {
+            const modal = document.getElementById('renewalModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedTeacherIdForRenewal = null;
+        }
+
+        function submitRenewal(event) {
+            event.preventDefault();
+            if (!selectedTeacherIdForRenewal) return;
+
+            const teacher = teacherDatabase.find(t => t.id === selectedTeacherIdForRenewal);
+            if (!teacher) return;
+
+            const outcome = document.querySelector('input[name="renewalOutcome"]:checked').value;
+
+            if (outcome === 'green') {
+                teacher.status = 'ACTIVE';
+                teacher.zone = 'GREEN';
+                teacher.issueDate = '01 Juli 2026';
+                teacher.expiryDate = '30 Juni 2031';
+                teacher.cycleMonth = 1;
+                teacher.scores = {
+                    observasi: 34,
+                    valueAdded: 20,
+                    cpd: 16,
+                    tripod: 12 // Total = 82
+                };
+                teacher.tpgStatus = 'TPG Lapis 1 (70% Gaji Pokok) & Lapis 2 Tunjangan Kinerja (50% Gaji Pokok) Aktif Cair Kembali.';
+                teacher.notes = 'Lisensi 5 Tahunan berhasil diperpanjang setelah lulus Klinik Perbaikan Pedagogi (Skor 82/100 - Zona Hijau).';
+                showToast('Lisensi Diperpanjang +5 Tahun!', `Sertifikat ${teacher.name} kini aktif hingga 30 Juni 2031.`, 'success');
+            } else {
+                teacher.status = 'CONDITIONAL';
+                teacher.zone = 'YELLOW';
+                teacher.issueDate = '01 Juli 2026';
+                teacher.expiryDate = '30 Juni 2027';
+                teacher.cycleMonth = 49;
+                teacher.scores = {
+                    observasi: 29,
+                    valueAdded: 18,
+                    cpd: 13,
+                    tripod: 11 // Total = 71
+                };
+                teacher.tpgStatus = 'TPG Lapis 1 Aktif; TPG Lapis 2 Ditahan Sementara selama masa pembinaan 1 tahun.';
+                teacher.notes = 'Perpanjangan lisensi bersyarat 1 tahun (Zona Kuning: 71/100) hingga 30 Juni 2027.';
+                showToast('Perpanjangan Bersyarat Diterbitkan', `Lisensi bersyarat 1 tahun untuk ${teacher.name} aktif hingga 30 Juni 2027.`, 'warning');
+            }
+
+            closeRenewalModal();
+            openTeacherResultTab(teacher);
+        }
+
+        // =========================================================================
+        // 9. TOAST NOTIFICATION UTILITIES
+        // =========================================================================
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                warning: 'bg-amber-900 text-white border-amber-700',
+                error: 'bg-rose-900 text-white border-rose-700',
+                info: 'bg-kemendikbud-900 text-white border-kemendikbud-700'
+            };
+
+            const icons = {
+                success: 'check-circle',
+                warning: 'alert-triangle',
+                error: 'x-octagon',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto rounded-xl border p-4 shadow-lg flex items-start gap-3 fade-in ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                <div class="text-xs sm:text-sm flex-1">
+                    <p class="font-bold">${title}</p>
+                    <p class="opacity-90 mt-0.5 leading-snug">${message}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
